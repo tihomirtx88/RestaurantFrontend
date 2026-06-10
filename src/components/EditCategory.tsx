@@ -11,8 +11,10 @@ function EditCategory() {
 
   const onSubmit = async (data:UpdateCategory) => {
     try {
+
       await updateCategory(Number(id), data);
       toast.success("Updated");
+      
     } catch (error) {
       console.log(error);
 
