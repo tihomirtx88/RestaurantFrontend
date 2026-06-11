@@ -2,6 +2,7 @@ import { useState } from "react";
 import ReviewList from "./ReviewList";
 import ReviewForm from "./ReviewForm";
 import useAnimateOnScroll from "../hooks/useAnimateOnScroll";
+import { API_URL } from "../config";
 
 type Props = {
   id: number;
@@ -27,7 +28,7 @@ function MenuItemCard({ id, name, price, description, image, delay }: Props) {
         {/* IMAGE */}
         <img
           className="flex-shrink-0 img-fluid rounded"
-          src={image}
+          src={`${API_URL}${image}`}
           alt={name}
           style={{ width: "70px" }}
         />
