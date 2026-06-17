@@ -39,7 +39,6 @@ function EditMenuItem() {
       category_id: item.category_id,
     });
 
-    setImageUrl(item.image_url);
   }, [item, reset]);
 
   const updateMutation = useMutation({
@@ -63,11 +62,13 @@ function EditMenuItem() {
   const onSubmit = (data: UpdateMenuItem) => {
     updateMutation.mutate({
       ...data,
-      image_url: imageUrl,
+      image_url: imageUrl || item?.image_url,
     });
   };
 
   if (isLoading) return <Loader />;
+
+  const currentImage = imageUrl || item?.image_url;
 
   return (
     <div className="container py-5">
@@ -97,15 +98,13 @@ function EditMenuItem() {
 
         <ImageUpload onUploaded={setImageUrl} />
 
-        {imageUrl && (
-
-        <img
-          src={`http://localhost:5000${imageUrl}`}
-          alt="preview"
-          width={200}
-        />
-
-         )}
+        {currentImage && (
+          <img
+            src={`http://localhost:5000${currentImage}`}
+            alt="preview"
+            width={200}
+          />
+        )}
 
         <button className="btn btn-primary">Update</button>
       </form>
