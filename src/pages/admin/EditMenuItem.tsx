@@ -4,26 +4,24 @@ import { getMenuItem, updateMenuItem } from "../../api/menu";
 import { toast } from "react-toastify";
 import type { UpdateMenuItem } from "../../types/menu";
 import { useEffect, useState } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getCategories } from "../../api/category";
+import Loader from "../../components/Loader";
+import ImageUpload from "../../components/ImageUpload";
 
-type FormData = {
-  name: string;
-  price: number;
-};
 
 function EditMenuItem() {
   const { id } = useParams();
   const { register, handleSubmit, reset } = useForm<UpdateMenuItem>();
   const [imageUrl, setImageUrl] = useState("");
-  
+
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
   const { data: item, isLoading } = useQuery({
-    queryKey: ["menu", id], 
+    queryKey: ["menu", id],
     queryFn: () => getMenuItem(Number(id)),
-    enabled: !!id
+    enabled: !!id,
   });
 
   const { data: categories } = useQuery({
@@ -31,7 +29,7 @@ function EditMenuItem() {
     queryFn: getCategories,
   });
 
-  useEffect(()=>{
+  useEffect(() => {
     if (!item) return;
 
     reset({
@@ -39,21 +37,37 @@ function EditMenuItem() {
       description: item.description,
       price: item.price,
       category_id: item.category_id,
-    })
+    });
 
     setImageUrl(item.image_url);
-    
-  }, [item, reset])
+  }, [item, reset]);
 
-  const onSubmit = async (data:FormData) => {
-    try {
-      await updateMenuItem(Number(id), data);
-      toast.success("success updated");
-    } catch (error) {
-      toast.error("Error");
-      console.log(error);
-    }
+  const updateMutation = useMutation({
+    mutationFn: (data: UpdateMenuItem) => updateMenuItem(Number(id), data),
+
+    onSuccess: () => {
+      toast.success("Updated");
+
+      queryClient.invalidateQueries({
+        queryKey: ["menu"],
+      });
+
+      navigate("/admin/menu");
+    },
+
+    onError: () => {
+      toast.error("Update failed");
+    },
+  });
+
+  const onSubmit = (data: UpdateMenuItem) => {
+    updateMutation.mutate({
+      ...data,
+      image_url: imageUrl,
+    });
   };
+
+  if (isLoading) return <Loader />;
 
   return (
     <div className="container py-5">
@@ -61,7 +75,37 @@ function EditMenuItem() {
 
       <form onSubmit={handleSubmit(onSubmit)}>
         <input {...register("name")} className="form-control my-2" />
-        <input {...register("price")} className="form-control my-2" />
+        <textarea {...register("description")} className="form-control my-2" />
+        <input
+          type="number"
+          step="0.01"
+          {...register("price", { valueAsNumber: true })}
+          className="form-control my-2"
+        />
+        <select
+          className="form-select my-2"
+          {...register("category_id", {
+            valueAsNumber: true,
+          })}
+        >
+          {categories?.map((cat) => (
+            <option key={cat.id} value={cat.id}>
+              {cat.name}
+            </option>
+          ))}
+        </select>
+
+        <ImageUpload onUploaded={setImageUrl} />
+
+        {imageUrl && (
+
+        <img
+          src={`http://localhost:5000${imageUrl}`}
+          alt="preview"
+          width={200}
+        />
+
+         )}
 
         <button className="btn btn-primary">Update</button>
       </form>

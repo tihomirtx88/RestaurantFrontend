@@ -1,14 +1,14 @@
 import { useForm } from "react-hook-form";
 import api from "../../api/axios";
 import { toast } from "react-toastify";
-import type { CreateMenuItem } from "../../types/menu";
+import type { CreateMenuItemDto  } from "../../types/menu";
 import { useState } from "react";
 import ImageUpload from "../../components/ImageUpload";
 import { getCategories } from "../../api/category";
 import { useQuery } from "@tanstack/react-query";
 
 function CreateMenuItem() {
-  const { register, handleSubmit } = useForm<CreateMenuItem>();
+  const { register, handleSubmit } = useForm<CreateMenuItemDto >();
   const [imageUrl, setImageUrl] = useState("");
 
   const { data: categories } = useQuery({
@@ -16,7 +16,7 @@ function CreateMenuItem() {
     queryFn: getCategories,
   });
 
-  const onSubmit = async (data: CreateMenuItem) => {
+  const onSubmit = async (data: CreateMenuItemDto ) => {
     try {
       await api.post("/menu/", {
         ...data,

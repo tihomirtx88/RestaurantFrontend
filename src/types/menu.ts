@@ -14,7 +14,7 @@ export type MenuItem = {
   category_id: number;
 };
 
-export type CreateMenuItem = {
+export type CreateMenuItemDto  = {
   name: string;
 
   description: string;
@@ -26,4 +26,4 @@ export type CreateMenuItem = {
   category_id: number;
 };
 
-export type UpdateMenuItem = Partial<CreateMenuItem>;
+export type UpdateMenuItem = Partial<CreateMenuItemDto >;
