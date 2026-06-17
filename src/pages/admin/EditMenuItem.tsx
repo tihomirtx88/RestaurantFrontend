@@ -1,7 +1,11 @@
 import { useForm } from "react-hook-form";
-import { useParams } from "react-router-dom";
-import { updateMenuItem } from "../../api/menu";
+import { useNavigate, useParams } from "react-router-dom";
+import { getMenuItem, updateMenuItem } from "../../api/menu";
 import { toast } from "react-toastify";
+import type { UpdateMenuItem } from "../../types/menu";
+import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { getCategories } from "../../api/category";
 
 type FormData = {
   name: string;
@@ -10,7 +14,36 @@ type FormData = {
 
 function EditMenuItem() {
   const { id } = useParams();
-  const { register, handleSubmit } = useForm<FormData>();
+  const { register, handleSubmit, reset } = useForm<UpdateMenuItem>();
+  const [imageUrl, setImageUrl] = useState("");
+  
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const { data: item, isLoading } = useQuery({
+    queryKey: ["menu", id], 
+    queryFn: () => getMenuItem(Number(id)),
+    enabled: !!id
+  });
+
+  const { data: categories } = useQuery({
+    queryKey: ["categories"],
+    queryFn: getCategories,
+  });
+
+  useEffect(()=>{
+    if (!item) return;
+
+    reset({
+      name: item.name,
+      description: item.description,
+      price: item.price,
+      category_id: item.category_id,
+    })
+
+    setImageUrl(item.image_url);
+    
+  }, [item, reset])
 
   const onSubmit = async (data:FormData) => {
     try {
